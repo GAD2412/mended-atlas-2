@@ -2,3 +2,7 @@ out/
 node_modules/
 .DS_Store
 transcripts*.tar.gz
+.claude/
+.playwright-mcp/
+out1/
+out2/

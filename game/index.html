@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Mended Atlas — spot the difference</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='7' fill='%23f6c453'/%3E%3Cpath d='M3 9l4-2 2 3 4-4' stroke='%231b1209' stroke-width='1.5' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="css/atlas.css">
+</head>
+<body>
+<div id="stage">
+  <section id="atlas" class="screen"></section>
+
+  <section id="play" class="screen hidden">
+    <header class="hud">
+      <div class="hud-left">
+        <div class="hud-tier" id="hudTier"></div>
+        <div class="hud-name" id="hudName"></div>
+      </div>
+      <div class="hud-count">
+        <span class="big" id="hudLeft">0</span><span class="lbl">LEFT</span>
+        <span class="found" id="hudFound"></span>
+      </div>
+      <div class="hud-right">
+        <div class="hud-time" id="hudTime"></div>
+        <button id="btnHint" title="Hint (H)">Hint <b id="hintCount">3</b></button>
+        <button id="btnLens" title="2.5× twin lens (L)">Lens 2.5×</button>
+        <button id="btnAtlas" title="Back to the atlas (Esc)">Atlas</button>
+      </div>
+    </header>
+    <div class="panels">
+      <figure class="panel"><canvas id="trueCanvas"></canvas><figcaption>TRUE PLATE</figcaption></figure>
+      <figure class="panel"><canvas id="fracCanvas"></canvas><figcaption class="frac">FRACTURED PLATE</figcaption></figure>
+    </div>
+    <div class="meter-row">
+      <div class="meter"><div class="meter-fill" id="meterFill"></div></div>
+      <div class="meter-text" id="meterText"></div>
+    </div>
+    <div class="journal-wrap">
+      <h4><span>Discovery journal</span><span class="pool" id="pool"></span></h4>
+      <ol class="journal" id="journal"></ol>
+    </div>
+    <div class="toast hidden" id="toast"></div>
+    <div class="overlay hidden" id="complete">
+      <div class="card">
+        <h2 id="doneTitle">PLATE MENDED</h2>
+        <div class="done-stars" id="doneStars"></div>
+        <p class="done-stats" id="doneStats"></p>
+        <ol class="journal done-journal" id="doneJournal"></ol>
+        <div class="done-actions">
+          <button id="btnNext">Next plate</button>
+          <button id="btnReplay">Replay with new cracks</button>
+          <button id="btnBack">Atlas</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</div>
+<script type="module" src="js/main.js"></script>
+</body>
+</html>
