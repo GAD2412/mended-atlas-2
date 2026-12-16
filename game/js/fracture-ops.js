@@ -18,11 +18,13 @@ function filterFor(v) {
 }
 
 // Draw `source` (a full plate) transformed by the difference's operation, centred on the ellipse.
-function drawTransformed(ctx, source, diff) {
+// `variant` is the plate painted with this one object changed (charts only, op 'state').
+function drawTransformed(ctx, source, diff, variant) {
   const [cx, cy, rx, ry] = diff.at;
   ctx.save();
   ctx.translate(rx, ry);
   switch (diff.op) {
+    case 'state': source = variant; break;
     case 'flipH': ctx.scale(-1, 1); break;
     case 'flipV': ctx.scale(1, -1); break;
     case 'rotate': ctx.rotate((diff.v * Math.PI) / 180); break;
@@ -52,11 +54,11 @@ function applyEllipseMask(ctx, rx, ry) {
   ctx.restore();
 }
 
-export function buildFractureLayer(source, diff) {
+export function buildFractureLayer(source, diff, variantOf = null) {
   const [cx, cy, rx, ry] = diff.at;
   const layer = makeCanvas(Math.ceil(rx * 2), Math.ceil(ry * 2));
   const ctx = layer.getContext('2d');
-  drawTransformed(ctx, source, diff);
+  drawTransformed(ctx, source, diff, diff.op === 'state' ? variantOf(diff.id) : null);
   applyEllipseMask(ctx, rx, ry);
   return { canvas: layer, x: cx - rx, y: cy - ry };
 }

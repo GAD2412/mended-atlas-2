@@ -26,9 +26,9 @@ export class PlateRenderer {
   }
 
   // Build the true plate and one fracture layer per difference in the pool.
-  load(plateSource, diffs) {
+  load(plateSource, diffs, variantOf = null) {
     this.base = plateSource instanceof HTMLCanvasElement ? plateSource : plateCanvasFrom(plateSource, PLATE_W, PLATE_H);
-    this.layers = new Map(diffs.map((d) => [d.id, buildFractureLayer(this.base, d)]));
+    this.layers = new Map(diffs.map((d) => [d.id, buildFractureLayer(this.base, d, variantOf)]));
     this.reset();
   }
 

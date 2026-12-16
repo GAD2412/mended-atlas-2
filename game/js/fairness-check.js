@@ -9,8 +9,8 @@ import { locateDifference, ellipseDistance } from './hit-test.js';
 const VISIBLE_DELTA = 60; // summed RGB change that counts as a visibly changed pixel
 const MIN_CHANGED_SHARE = 0.12;
 
-function measure(base, diff) {
-  const layer = buildFractureLayer(base, diff);
+function measure(base, diff, variantOf) {
+  const layer = buildFractureLayer(base, diff, variantOf);
   const out = makeCanvas(PLATE_W, PLATE_H);
   const ctx = out.getContext('2d', { willReadFrequently: true });
   ctx.drawImage(base, 0, 0);
@@ -54,8 +54,8 @@ export async function runFairnessCheck(plates, loadPlateSource) {
     const src = await loadPlateSource(plate);
     const base = src instanceof HTMLCanvasElement ? src : plateCanvasFrom(src, PLATE_W, PLATE_H);
     for (const diff of plate.diffs) {
-      const m = measure(base, diff);
-      gallery.push(reviewCard(base, diff));
+      const m = measure(base, diff, plate.variant);
+      gallery.push(reviewCard(base, diff, plate.variant));
       const others = plate.diffs.filter((o) => o !== diff);
       const clash = others.filter((o) => overlaps(diff, o)).map((o) => o.id);
       const hit = locateDifference(diff.at[0], diff.at[1], plate.diffs)?.id === diff.id;
@@ -79,7 +79,7 @@ export async function runFairnessCheck(plates, loadPlateSource) {
 }
 
 // A side-by-side crop (true | fractured) with the authored text, for reading each difference by eye.
-function reviewCard(base, diff) {
+function reviewCard(base, diff, variantOf) {
   const [cx, cy, rx, ry] = diff.at;
   const pad = 20;
   const w = rx * 2 + pad * 2;
@@ -87,7 +87,7 @@ function reviewCard(base, diff) {
   const k = Math.min(1.6, 150 / Math.max(w, h));
   const card = makeCanvas(Math.round(w * k * 2 + 6), Math.round(h * k));
   const ctx = card.getContext('2d');
-  const layer = buildFractureLayer(base, diff);
+  const layer = buildFractureLayer(base, diff, variantOf);
   const frac = makeCanvas(PLATE_W, PLATE_H);
   const fctx = frac.getContext('2d');
   fctx.drawImage(base, 0, 0);

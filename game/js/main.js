@@ -81,7 +81,7 @@ async function startPlate(index, daily) {
   const modeId = daily ? 'daily' : state.mode;
   const seed = daily ? dailySeed() : Number(params.get('seed') ?? (Date.now() % 1e9) + state.save.runs);
   const source = await loadPlateSource(plate);
-  renderer.load(source, plate.diffs);
+  renderer.load(source, plate.diffs, plate.variant);
   state.session = new PlateSession(plate, modeId, seed);
   $('atlas').classList.add('hidden');
   $('play').classList.remove('hidden');

@@ -6,7 +6,9 @@
 //   scale (k)      enlarge it about the centre
 //   tint {h,s,l}   hue-rotate / saturate / brightness
 //   patch [dx,dy]  cover it with the picture from an offset (removes an object)
+//   state          (charts only) paint the chart with this one object changed
 // lv: 1 easy, 2 medium, 3 hard. cat: the category shown in the journal.
+import { paintChart } from './chart-painter.js';
 
 export const PLATE_W = 1200;
 export const PLATE_H = 800;
@@ -18,6 +20,78 @@ export const TIERS = [
 ];
 
 const d = (id, at, op, v, cat, lv, text) => ({ id, at, op, v, cat, lv, text });
+
+// A chart plate is painted in code; its 'state' differences repaint it with one object changed.
+const chart = (kind, fields) => ({
+  ...fields,
+  paint: () => paintChart(kind),
+  variant: (id) => paintChart(kind, [id]),
+  get thumb() {
+    const t = document.createElement('canvas');
+    t.width = 300;
+    t.height = 200;
+    t.getContext('2d').drawImage(paintChart(kind), 0, 0, 300, 200);
+    const url = t.toDataURL('image/jpeg', 0.8);
+    Object.defineProperty(this, 'thumb', { value: url });
+    return url;
+  },
+});
+
+const AMBER_COAST = chart('amber', {
+  id: 'amber', name: 'Chart of the Amber Coast', tier: 1,
+  blurb: 'The atlas\'s own sea chart: three ports, a lighthouse and something long in the water.',
+  diffs: [
+    d('amber-saltmere', [176, 176, 56, 16], 'state', null, 'Words', 2, 'The town of Saltmere is spelled "Saltmore".'),
+    d('amber-light', [612, 342, 62, 36], 'state', null, 'Unlit', 1, 'The lighthouse on the cape shows no light.'),
+    d('amber-pennant', [1068, 158, 13, 9], 'state', null, 'Added', 3, 'The far galleon flies a red pennant.'),
+    d('amber-humps', [886, 392, 58, 34], 'state', null, 'Count', 2, 'The sea serpent shows four humps instead of three.'),
+    d('amber-roofs', [334, 224, 34, 13], 'state', null, 'Colour', 2, "Port Alba's red roofs are blue."),
+    d('amber-peak', [380, 486, 56, 38], 'state', null, 'Gone', 2, 'One mountain at the east end of the range is missing.'),
+    d('amber-compass', [930, 560, 100, 100], 'rotate', 22.5, 'Turned', 2, 'The compass rose has turned by two points.'),
+  ],
+});
+
+const ISLES_OF_GLASS = chart('isles', {
+  id: 'isles', name: 'The Isles of Glass', tier: 2,
+  blurb: 'Six islands, one bridge, a whale and a smoking peak on Cinder.',
+  diffs: [
+    d('isles-islet', [1080, 600, 70, 52], 'state', null, 'Gone', 2, 'The little islet east of Pell has sunk.'),
+    d('isles-bridge', [604, 207, 92, 26], 'state', null, 'Gone', 1, 'The stone bridge between Vell and Ostra is gone.'),
+    d('isles-palms', [1030, 365, 22, 26], 'state', null, 'Count', 3, 'Myrrh has four palm trees instead of three.'),
+    d('isles-ostra', [766, 226, 64, 15], 'state', null, 'Words', 2, 'The isle of Ostra is labelled "Oster".'),
+    d('isles-lorn', [264, 513, 34, 13], 'state', null, 'Colour', 2, "Lorn's roofs are green instead of red."),
+    d('isles-sail', [640, 318, 36, 34], 'state', null, 'Colour', 1, 'The ship by Cinder carries red sails.'),
+    d('isles-spout', [238, 302, 52, 36], 'state', null, 'Gone', 2, 'The whale west of Lorn has stopped spouting.'),
+  ],
+});
+
+const NORTHERN_STARS = chart('stars', {
+  id: 'stars', name: 'The Northern Stars', tier: 3,
+  blurb: 'A night chart from the atlas tower: three constellations, five moons, three wanderers.',
+  diffs: [
+    d('stars-ladle', [650, 200, 13, 13], 'state', null, 'Count', 3, 'A star is missing from The Ladle.'),
+    d('stars-kite', [450, 495, 14, 20], 'state', null, 'Gone', 3, 'One line of The Kite is broken.'),
+    d('stars-name', [770, 600, 50, 15], 'state', null, 'Words', 3, 'The Hart is labelled "The Hare".'),
+    d('stars-moon', [300, 90, 28, 28], 'state', null, 'Changed', 2, 'The fourth moon shows a different phase.'),
+    d('stars-planet', [1040, 150, 72, 44], 'state', null, 'Colour', 1, 'The ringed planet glows blue instead of gold.'),
+    d('stars-ring', [1050, 640, 64, 40], 'state', null, 'Turned', 2, "The small planet's ring tilts the other way."),
+    d('stars-comet', [890, 68, 98, 48], 'state', null, 'Mirrored', 1, 'The comet now streaks the other way.'),
+  ],
+});
+
+const MOUNTAIN_PASS = chart('pass', {
+  id: 'pass', name: 'The Mountain Pass', tier: 3,
+  blurb: 'The high road from Ashcombe to Fennick, past the Hold of Saint Imre.',
+  diffs: [
+    d('pass-tarn', [604, 404, 56, 38], 'state', null, 'Gone', 2, 'The tarn below the hold has dried up.'),
+    d('pass-bridge', [840, 410, 56, 48], 'state', null, 'Gone', 1, 'The bridge where the road crosses the river is gone.'),
+    d('pass-flag', [604, 216, 22, 14], 'state', null, 'Colour', 3, 'The flag over the hold is blue.'),
+    d('pass-mill', [330, 384, 54, 54], 'state', null, 'Turned', 2, "The windmill's sails have turned."),
+    d('pass-tree', [270, 486, 20, 24], 'state', null, 'Gone', 3, 'A tree is missing from the Ashcombe wood.'),
+    d('pass-sign', [730, 266, 26, 12], 'state', null, 'Words', 3, 'The signpost reads "IV mi", not "III mi".'),
+    d('pass-roofs', [984, 544, 34, 13], 'state', null, 'Colour', 2, "Fennick's red roofs are slate grey."),
+  ],
+});
 
 export const PLATES = [
   {
@@ -56,6 +130,7 @@ export const PLATES = [
       d('snow-window', [372, 240, 14, 18], 'tint', { s: 0.4, l: 0.35 }, 'Unlit', 3, 'An upstairs chalet window has gone dark.'),
     ],
   },
+  AMBER_COAST,
   {
     id: 'glasshouse', name: 'The Glasshouse', tier: 2, image: 'plates/plate2.webp',
     blurb: 'Morning under iron and glass; a gardener tends the lily fountain.',
@@ -92,6 +167,7 @@ export const PLATES = [
       d('sky-sphere', [640, 570, 62, 62], 'rotate', 30, 'Turned', 3, "The armillary sphere's rings have turned."),
     ],
   },
+  ISLES_OF_GLASS,
   {
     id: 'clockmaker', name: "The Clockmaker's Loft", tier: 3, image: 'plates/plate3.webp',
     blurb: 'Every clock in the loft keeps its own time, and the brass bird keeps watch.',
@@ -128,6 +204,8 @@ export const PLATES = [
       d('sea-coins', [688, 712, 45, 28], 'patch', [-95, 0], 'Gone', 2, 'The spilled gold coins have vanished from the sand.'),
     ],
   },
+  NORTHERN_STARS,
+  MOUNTAIN_PASS,
 ];
 
 export const totalDifferences = () => PLATES.reduce((n, p) => n + p.diffs.length, 0);

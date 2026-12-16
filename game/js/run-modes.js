@@ -50,7 +50,9 @@ export function dealDifferences(plate, mode, seed) {
   // Keep at least one easy crack open so every run starts with a foothold.
   const easy = order.find((id) => plate.diffs.find((d) => d.id === id).lv === 1);
   const rest = order.filter((id) => id !== easy);
-  const active = [easy, ...rest.slice(0, tier.startActive - 1)].filter(Boolean);
+  // Small pools (the charts) still keep three cracks dormant for the fracture to spread into.
+  const startActive = Math.min(tier.startActive, plate.diffs.length - 3);
+  const active = [easy, ...rest.slice(0, startActive - 1)].filter(Boolean);
   const dormant = order.filter((id) => !active.includes(id));
   return { active, dormant, meterSeconds: tier.meterSeconds };
 }

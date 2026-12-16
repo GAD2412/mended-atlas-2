@@ -6,10 +6,10 @@
 
 **THE MENDED ATLAS** is a spot-the-difference game about a fracture that spreads. Each plate of the atlas is shown twice: the TRUE PLATE and the FRACTURED PLATE. Every plate holds a pool of authored differences; some are open from the start, the rest lie dormant. A fracture meter fills while you search: when it fills, a dormant crack opens (at most three times). Each find mends the crack (numbered rings on both plates, a gold seam, meter −8 s); each miss feeds the meter (+4 s).
 
-- 6 illustrated plates, 72 authored differences, 3 tiers, every difference with its own journal line
+- 10 plates, 100 authored differences, 3 tiers, every difference with its own journal line: 6 illustrated plates (12 differences each) and 4 sea and sky charts painted in code (7 each)
 - Expedition, Relaxed and Daily modes; a new random set of open cracks on every replay
 - Hints that narrow (quarter, then ring), a synced 2.5× twin lens, keyboard aiming, saved progress
-- Every fractured plate is rendered from the true plate by one local operation per difference, so nothing outside the ringed areas can differ; `?validate` checks this for every difference
+- Every fractured plate is rendered from the true plate by one local operation per difference (a chart's is the same chart repainted with one object changed, cut to that difference's area), so nothing outside the ringed areas can differ; `?validate` checks this for every difference
 
 ## Run it
 
