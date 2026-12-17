@@ -3,7 +3,7 @@ import { PLATES, TIERS } from './plate-catalog.js';
 import { MODES, dailySeed, dailyPlateIndex } from './run-modes.js';
 import { PlateSession, HINTS_PER_PLATE } from './plate-session.js';
 import { PlateRenderer } from './plate-renderer.js';
-import { renderJournal, renderPlateJournal, renderCrackPool, atlasJournalCount } from './discovery-journal.js';
+import { renderJournal, renderPlateJournal, renderCrackPool, renderKinds, atlasJournalCount } from './discovery-journal.js';
 import { renderAtlas, isUnlocked } from './atlas-map.js';
 import { loadSave, writeSave, recordPlateResult, recordDaily } from './save-store.js';
 import { sound } from './sound-synth.js';
@@ -97,7 +97,8 @@ async function startPlate(index, daily) {
 function renderAtlasLine() {
   const { total } = atlasJournalCount(state.save, PLATES);
   const mended = PLATES.filter((p) => state.save.plates[p.id]).length;
-  $('atlasLine').textContent = `The atlas: ${PLATES.length} plates in ${TIERS.length} tiers · ${total} authored differences${mended ? ` · ${mended} of ${PLATES.length} plates mended` : ' · mend a plate to open the next'}`;
+  const kinds = new Set(PLATES.flatMap((p) => p.diffs.map((d) => d.cat))).size;
+  $('atlasLine').textContent = `${PLATES.length} plates · ${TIERS.length} tiers · ${total} differences · ${kinds} kinds of change · ${mended}/${PLATES.length} mended`;
 }
 
 function updateHud() {
@@ -123,6 +124,7 @@ function updateHud() {
   else text = `The fracture has spread ${s.spreads}× and can spread no further.`;
   $('meterText').textContent = text;
   renderCrackPool($('pool'), s);
+  renderKinds($('kinds'), s);
 }
 
 let toastTimer = 0;

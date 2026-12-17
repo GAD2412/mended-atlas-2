@@ -18,21 +18,24 @@ export function renderAtlas(root, { plates, save, mode, daily, onPlay, onMode, o
     const cards = plates.map((p, i) => ({ p, i })).filter(({ p }) => p.tier === tier.id).map(({ p, i }) => {
       const open = isUnlocked(plates, save, i);
       const rec = save.plates[p.id];
+      const kinds = new Set(p.diffs.map((d) => d.cat)).size;
+      const status = rec ? `best ${rec.bestSeconds}s` : open ? 'open' : 'locked';
       return `<button class="plate-card ${open ? '' : 'locked'} ${rec ? 'mended' : ''}" data-plate="${i}" ${open ? '' : 'disabled'}>
         <span class="thumb" style="background-image:url(${p.thumb ?? p.image})"></span>
-        <span class="pc-name">${i + 1}. ${p.name}</span>
-        <span class="pc-meta">${p.diffs.length} cracks · ${rec ? 'mended' : open ? 'open' : 'locked'}</span>
+        <span class="pc-no">${i + 1}</span>
         <span class="pc-stars">${starsHtml(rec?.stars ?? 0)}</span>
+        ${open ? '' : `<span class="pc-lock">LOCKED · mend plate ${i} first</span>`}
+        <span class="pc-band"><b class="pc-name">${p.name}</b><span class="pc-meta">${p.diffs.length} differences · ${kinds} kinds · ${status}</span></span>
       </button>`;
     }).join('');
-    return `<section class="tier-band"><h3>${tier.name}</h3><div class="tier-cards">${cards}</div></section>`;
+    return `<section class="tier-band"><h3>${tier.name}<small>the fracture spreads every ${tier.meterSeconds}s</small></h3><div class="tier-cards">${cards}</div></section>`;
   }).join('');
   const modeButtons = Object.values(MODES).filter((m) => m.id !== 'daily').map((m) =>
     `<button class="mode-btn ${m.id === mode ? 'sel' : ''}" data-mode="${m.id}">${m.label}</button>`).join('');
   root.innerHTML = `
     <header class="atlas-head">
       <h1>THE MENDED ATLAS</h1>
-      <p class="atlas-sub">${plates.length} plates · ${totalDifferences()} authored differences · 3 tiers · the fracture spreads while you search</p>
+      <p class="atlas-sub">${plates.length} plates · ${totalDifferences()} authored differences · ${TIERS.length} tiers · ${new Set(plates.flatMap((p) => p.diffs.map((d) => d.cat))).size} kinds of change · the fracture spreads while you search</p>
     </header>
     <div class="atlas-bar">
       <div class="modes">${modeButtons}<span class="mode-about">${MODES[mode].about}</span></div>
