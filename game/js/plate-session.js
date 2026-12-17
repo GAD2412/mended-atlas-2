@@ -4,6 +4,12 @@ import { FractureMeter, FIND_RELIEF, MISS_PENALTY, HINT_PENALTY } from './spread
 import { locateDifference } from './hit-test.js';
 
 export const HINTS_PER_PLATE = 3;
+export const STREAK_CAP = 5;
+
+// Points for a find: harder cracks pay more, and a run of finds without a miss multiplies them.
+export function findPoints(level, streak) {
+  return 100 * (level ?? 1) * Math.min(streak, STREAK_CAP);
+}
 
 export class PlateSession {
   constructor(plate, modeId, seed) {
@@ -17,6 +23,9 @@ export class PlateSession {
     this.meter = new FractureMeter(this.mode.meter ? deal.meterSeconds : 0);
     this.found = []; // { id, n, at: seconds }
     this.misses = 0;
+    this.score = 0;
+    this.streak = 0;
+    this.bestStreak = 0;
     this.spreads = 0;
     this.hintsUsed = 0;
     this.hintStage = new Map(); // diff id -> hint stage reached (1 broad, 2 narrow)
@@ -45,15 +54,20 @@ export class PlateSession {
     if (this.done) return { kind: 'idle' };
     const hit = locateDifference(x, y, this.unfoundOpen());
     if (hit) {
-      const entry = { id: hit.id, n: this.found.length + 1, at: this.elapsed };
+      this.streak += 1;
+      this.bestStreak = Math.max(this.bestStreak, this.streak);
+      const points = findPoints(hit.lv, this.streak);
+      this.score += points;
+      const entry = { id: hit.id, n: this.found.length + 1, at: this.elapsed, points, streak: this.streak };
       this.found.push(entry);
       this.meter.relieve(FIND_RELIEF);
       if (this.remaining === 0) this.finish();
-      return { kind: 'found', diff: hit, n: entry.n };
+      return { kind: 'found', diff: hit, n: entry.n, points, streak: this.streak };
     }
     const already = this.found.map((f) => this.byId.get(f.id));
     if (locateDifference(x, y, already)) return { kind: 'repeat' };
     this.misses += 1;
+    this.streak = 0;
     this.meter.feed(MISS_PENALTY);
     return { kind: 'miss' };
   }
@@ -104,6 +118,8 @@ export class PlateSession {
       seconds: Math.round(this.elapsed),
       found: this.found.map((f) => f.id),
       misses: this.misses,
+      score: this.score,
+      bestStreak: this.bestStreak,
       spreads: this.spreads,
       hints: this.hintsUsed,
     };

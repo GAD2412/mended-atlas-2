@@ -21,8 +21,12 @@
         <span class="big" id="hudLeft">0</span><span class="lbl">LEFT</span>
         <span class="found" id="hudFound"></span>
       </div>
+      <div class="hud-stats">
+        <div class="stat"><b id="hudScore">0</b><span>SCORE</span></div>
+        <div class="stat"><b id="hudStreak">×0</b><span>STREAK</span></div>
+        <div class="stat clock"><b id="hudClock">0:00</b><span id="hudMisses">0 MISSES</span></div>
+      </div>
       <div class="hud-right">
-        <div class="hud-time" id="hudTime"></div>
         <button id="btnHint" title="Hint (H)">Hint <b id="hintCount">3</b></button>
         <button id="btnLens" title="2.5× twin lens (L)">Lens 2.5×</button>
         <button id="btnAtlas" title="Back to the atlas (Esc)">Atlas</button>
@@ -39,6 +43,7 @@
     <div class="journal-wrap">
       <h4><span>Discovery journal</span><span class="pool" id="pool"></span></h4>
       <ol class="journal" id="journal"></ol>
+      <div class="atlas-line" id="atlasLine"></div>
     </div>
     <div class="toast hidden" id="toast"></div>
     <div class="overlay hidden" id="complete">

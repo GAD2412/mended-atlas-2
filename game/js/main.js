@@ -3,7 +3,7 @@ import { PLATES, TIERS } from './plate-catalog.js';
 import { MODES, dailySeed, dailyPlateIndex } from './run-modes.js';
 import { PlateSession, HINTS_PER_PLATE } from './plate-session.js';
 import { PlateRenderer } from './plate-renderer.js';
-import { renderJournal, renderPlateJournal, renderCrackPool } from './discovery-journal.js';
+import { renderJournal, renderPlateJournal, renderCrackPool, atlasJournalCount } from './discovery-journal.js';
 import { renderAtlas, isUnlocked } from './atlas-map.js';
 import { loadSave, writeSave, recordPlateResult, recordDaily } from './save-store.js';
 import { sound } from './sound-synth.js';
@@ -86,10 +86,18 @@ async function startPlate(index, daily) {
   $('atlas').classList.add('hidden');
   $('play').classList.remove('hidden');
   $('complete').classList.add('hidden');
-  $('hudTier').textContent = `Tier ${['I', 'II', 'III'][plate.tier - 1]} · Plate ${index + 1} / ${PLATES.length} · ${MODES[modeId].label}`;
+  $('hudTier').textContent = `Tier ${['I', 'II', 'III'][plate.tier - 1]} · Plate ${index + 1}/${PLATES.length} · ${MODES[modeId].label}`;
   $('hudName').textContent = plate.name;
   renderJournal($('journal'), state.session);
+  renderAtlasLine();
   updateHud();
+}
+
+// How deep the atlas runs, under the journal: plates, tiers and differences written so far.
+function renderAtlasLine() {
+  const { total } = atlasJournalCount(state.save, PLATES);
+  const mended = PLATES.filter((p) => state.save.plates[p.id]).length;
+  $('atlasLine').textContent = `The atlas: ${PLATES.length} plates in ${TIERS.length} tiers · ${total} authored differences${mended ? ` · ${mended} of ${PLATES.length} plates mended` : ' · mend a plate to open the next'}`;
 }
 
 function updateHud() {
@@ -100,7 +108,11 @@ function updateHud() {
   $('hudFound').textContent = `FOUND ${s.found.length}${s.mode.spreads ? ` · ${sleeping} MAY SPREAD` : ''}`;
   const mins = Math.floor(s.elapsed / 60);
   const secs = String(Math.floor(s.elapsed % 60)).padStart(2, '0');
-  $('hudTime').textContent = `⏱ ${mins}:${secs} · misses ${s.misses}`;
+  $('hudClock').textContent = `${mins}:${secs}`;
+  $('hudMisses').textContent = `${s.misses} MISS${s.misses === 1 ? '' : 'ES'}`;
+  $('hudScore').textContent = s.score.toLocaleString('en-US');
+  $('hudStreak').textContent = `×${Math.min(s.streak, 5)}`;
+  $('hudStreak').parentElement.classList.toggle('hot', s.streak >= 2);
   $('hintCount').textContent = HINTS_PER_PLATE - s.hintsUsed;
   $('btnHint').disabled = s.hintsUsed >= HINTS_PER_PLATE || s.done;
   $('meterFill').style.width = `${Math.round(s.meter.fraction * 100)}%`;
@@ -160,7 +172,8 @@ function completePlate() {
   sound.complete();
   $('doneTitle').textContent = firstAll ? 'THE ATLAS IS WHOLE' : state.daily ? 'DAILY PLATE MENDED' : 'PLATE MENDED';
   $('doneStars').innerHTML = s.mode.stars ? [1, 2, 3].map((i) => `<i class="${i <= result.stars ? 'on' : ''}">★</i>`).join('') : '';
-  $('doneStats').textContent = `${plate.name}: ${result.found.length} cracks mended in ${result.seconds}s · ${result.misses} misses · ${result.hints} hints · the fracture spread ${result.spreads}×`
+  renderAtlasLine();
+  $('doneStats').textContent = `${plate.name}: ${result.found.length} cracks mended in ${result.seconds}s · score ${result.score.toLocaleString('en-US')} · best streak ×${Math.min(result.bestStreak, 5)} · ${result.misses} misses · ${result.hints} hints · the fracture spread ${result.spreads}×`
     + (firstAll ? ' · every plate of the atlas is mended.' : '');
   renderPlateJournal($('doneJournal'), s);
   $('btnNext').disabled = state.plateIndex + 1 >= PLATES.length;

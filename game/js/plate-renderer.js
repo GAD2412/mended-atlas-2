@@ -2,7 +2,7 @@
 // with rings, seams, hints, misses, the spread flash and the twin lens on top.
 import { PLATE_W, PLATE_H } from './plate-catalog.js';
 import { buildFractureLayer, plateCanvasFrom, makeCanvas } from './fracture-ops.js';
-import { drawRing, drawSeam, drawMiss, drawSpreadFlash } from './mend-effects.js';
+import { drawRing, drawSeam, drawMiss, drawSpreadFlash, drawKindTag, drawFindPop } from './mend-effects.js';
 import { drawHint } from './hint-system.js';
 import { drawLens } from './twin-lens.js';
 
@@ -63,6 +63,13 @@ export class PlateRenderer {
         const t = now - (this.mendStart.get(f.id) ?? now);
         if (side === 1) drawSeam(ctx, diff, Math.min(1, Math.max(0, (t - 0.15) / MEND_SECONDS)));
         drawRing(ctx, diff, f.n, Math.min(1, t / 0.35));
+        if (side === 1 && t > 0.35) drawKindTag(ctx, diff);
+      }
+      if (side === 1) {
+        for (const f of session.found) {
+          const t = now - (this.mendStart.get(f.id) ?? now);
+          drawFindPop(ctx, session.byId.get(f.id), f.points, f.streak, t);
+        }
       }
       if (this.hint && !drawHint(ctx, this.hint.hint, now - this.hint.t) && side === 1) this.hint = null;
       for (const m of this.misses) drawMiss(ctx, m.x, m.y, now - m.t);

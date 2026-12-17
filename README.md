@@ -9,6 +9,7 @@
 - 10 plates, 100 authored differences, 3 tiers, every difference with its own journal line: 6 illustrated plates (12 differences each) and 4 sea and sky charts painted in code (7 each)
 - Expedition, Relaxed and Daily modes; a new random set of open cracks on every replay
 - Hints that narrow (quarter, then ring), a synced 2.5× twin lens, keyboard aiming, saved progress
+- Each find scores by difficulty and a streak multiplier (up to ×5, broken by a miss), and is tagged with its kind on the fractured plate
 - Every fractured plate is rendered from the true plate by one local operation per difference (a chart's is the same chart repainted with one object changed, cut to that difference's area), so nothing outside the ringed areas can differ; `?validate` checks this for every difference
 
 ## Run it

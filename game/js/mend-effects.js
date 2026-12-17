@@ -150,3 +150,46 @@ export function drawSpreadFlash(ctx, age, w, h) {
   ctx.restore();
   return true;
 }
+
+function chip(ctx, text, x, y, font, fill, ink) {
+  ctx.font = font;
+  const w = ctx.measureText(text).width + 22;
+  const h = parseInt(font.match(/(\d+)px/)[1], 10) + 12;
+  ctx.fillStyle = fill;
+  ctx.strokeStyle = INK;
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(x - w / 2, y - h / 2, w, h, 8);
+  ctx.fill();
+  ctx.stroke();
+  ctx.fillStyle = ink;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, x, y + 1);
+}
+
+// The kind of change, written on a small chip under a mended ring.
+export function drawKindTag(ctx, diff) {
+  const [cx, cy, , ry] = diff.at;
+  const y = Math.min(cy + ry + 30, 800 - 22);
+  ctx.save();
+  chip(ctx, diff.cat.toUpperCase(), cx, y, 'bold 24px Georgia, serif', GOLD, '#2a1806');
+  ctx.restore();
+}
+
+// The reward rising off a fresh find: kind, points and streak, gone after a couple of seconds.
+export function drawFindPop(ctx, diff, points, streak, age) {
+  const life = 2.6;
+  if (age < 0 || age > life) return;
+  const [cx, cy, , ry] = diff.at;
+  const rise = Math.min(1, age / 0.4);
+  const above = cy - ry - 34 - rise * 26;
+  const y = above >= 110 ? above : Math.min(740, cy + ry + 80 + rise * 26);
+  ctx.save();
+  ctx.globalAlpha = age > life - 0.5 ? (life - age) / 0.5 : 1;
+  const text = `${diff.cat.toUpperCase()} +${points}${streak > 1 ? `  ×${Math.min(streak, 5)}` : ''}`;
+  ctx.font = 'bold 38px Georgia, serif';
+  const half = ctx.measureText(text).width / 2 + 16;
+  chip(ctx, text, Math.max(half, Math.min(1200 - half, cx)), y, 'bold 38px Georgia, serif', 'rgba(36, 22, 6, 0.92)', GOLD);
+  ctx.restore();
+}
